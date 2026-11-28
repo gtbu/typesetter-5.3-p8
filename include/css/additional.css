@@ -220,6 +220,8 @@ div.GPAREA {
 .gpRow img {
   max-width: 100%;
   height: auto;
+  align-self: flex-start;
+  object-fit: contain; /* Verhindert Verzerrung, falls die Höhe doch erzwungen wird */
 }
 
 /* Basis-Setup für alle Spalten (Mobile-First: 100% Breite unter 768px) */
