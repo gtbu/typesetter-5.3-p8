@@ -273,7 +273,7 @@ class Edit extends \gp\Page{
 	 */
 	public static function ToggleVisibilityLink($index, $visibility){
 		global $langmessage;
-		$q				= 'cmd=ToggleVisibility&index=' . urlencode($index);
+		$q				= 'cmd=ToggleVisibility&index=' . urlencode((string)$index);
 		$label			= $langmessage['Visibility'] . ': ' . $langmessage['Private'];
 		$attrs			= [
 							'class'		=> 'admin-link admin-link-toggle-visibility',

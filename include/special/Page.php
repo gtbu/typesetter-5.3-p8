@@ -106,12 +106,12 @@ class Page extends \gp\Page{
 
 		// page options: less frequently used links that don't have to do with editing the content of the page
 		$option_links		= array();
-		if( $menu_permissions ){
+		if( $menu_permissions && $this->gp_index ){
 			$option_links[] = \gp\tool::Link($this->title,$langmessage['rename/details'],'cmd=renameform&index='.urlencode($this->gp_index),'data-cmd="gpajax"');
 			$option_links[] = \gp\tool::Link('Admin/Menu',$langmessage['current_layout'],'cmd=layout&from=page&index='.urlencode($this->gp_index),array('title'=>$langmessage['current_layout'],'data-cmd'=>'gpabox'));
 		}
 
-		if( \gp\admin\Tools::HasPermission('Admin_User') ){
+		if( $this->gp_index && \gp\admin\Tools::HasPermission('Admin_User') ){
 			$option_links[] = \gp\tool::Link('Admin/Permissions',$langmessage['permissions'],'index='.urlencode($this->gp_index),array('title'=>$langmessage['permissions'],'data-cmd'=>'gpabox'));
 		}
 
