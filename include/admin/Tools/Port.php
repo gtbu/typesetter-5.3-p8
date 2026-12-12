@@ -848,18 +848,25 @@ class Port{
 	 * Either must have bit_pages, bit_config and bit_addons or none of the three
 	 *
 	 */
-	public function CanRevert($bits){
+	public function CanRevert($bits)
+    {
+    $bits = (int) $bits;
 
-		if( ($this->min_import_bits & $bits) == $this->min_import_bits ){
-			return true;
-		}
+    $minImportBits = (int) $this->min_import_bits;
+    $bitPages      = (int) $this->bit_pages;
+    $bitConfig     = (int) $this->bit_config;
+    $bitAddons     = (int) $this->bit_addons;
 
-		if( ($this->bit_pages & $bits) || ($this->bit_config & $bits) || ($this->bit_addons & $bits) ){
-			return false;
-		}
+    if (($minImportBits & $bits) === $minImportBits) {
+        return true;
+    }
 
-		return true;
-	}
+    if (($bitPages & $bits) || ($bitConfig & $bits) || ($bitAddons & $bits)) {
+        return false;
+    }
+
+    return true;
+    }
 
 
 	public function ExportForm(){
