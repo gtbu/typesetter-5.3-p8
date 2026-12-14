@@ -2126,55 +2126,18 @@ use function \intltime\strftime;
 
 
 		/**
-		 * A more functional JSON Encode function
-		 * @param mixed $data
-		 * @return string
-		 */
-		public static function JsonEncode($data){
+        * JSON-Encode, safe for Inline- and HTML-Attributes.
+        * @param mixed $data
+        * @return string - mod 12/2026
+        */
+        public static function JsonEncode($data){
+	       $flags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 
-			$search		= ['<script', '<\/script>'];
-			$repl		= ['<"+"script', '<"+"\/script>'];
+		   | JSON_PARTIAL_OUTPUT_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE;
 
-			$type = gettype($data);
-			switch( $type ){
-				case 'NULL':
-					return 'null';
-
-				case 'boolean':
-					return ($data ? 'true' : 'false');
-
-				case 'integer':
-				case 'double':
-				case 'float':
-					return json_encode($data);
-
-				case 'string':
-					$data = htmlspecialchars_decode(htmlspecialchars($data, ENT_SUBSTITUTE, 'UTF-8'));
-					$data = json_encode($data);
-					return str_replace($search, $repl, $data);
-
-				case 'object':
-					$data = get_object_vars($data);
-				case 'array':
-					$output_index_count = 0;
-					$output_indexed = [];
-					$output_associative = [];
-					foreach( $data as $key => $value ){
-						$output_indexed[] = self::JsonEncode($value);
-						$output_associative[] = self::JsonEncode($key) . ':' . self::JsonEncode($value);
-						if( $output_index_count !== NULL && $output_index_count++ !== $key ){
-							$output_index_count = NULL;
-						}
-					}
-					if( $output_index_count !== NULL ){
-						return '[' . implode(',', $output_indexed) . ']';
-					}
-					return '{' . implode(',', $output_associative) . '}';
-
-			}
-
-			return ''; // Not supported
-		}
+	       $json = json_encode($data, $flags);
+	       return ($json === false) ? 'null' : $json;
+        }
 
 
 		/**
