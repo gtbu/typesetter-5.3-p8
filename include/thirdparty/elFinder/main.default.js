@@ -105,14 +105,14 @@
 		       ||
 		      (!window.chrome && !document.unqueID && !window.opera && !window.sidebar && 'WebkitAppearance' in document.documentElement.style && document.body.style && typeof document.body.style.webkitFilter === 'undefined');
 
-	// config of RequireJS (REQUIRED)
+	// config of RequireJS (REQUIRED) --- old : //cdn.jsdelivr.net/gh/polygonplanet/encoding.js@1.0.26/encoding.min
 	require.config({
 		baseUrl : 'js',
 		paths : {
 			'jquery'   : '//cdnjs.cloudflare.com/ajax/libs/jquery/'+(old? '1.12.4' : jqver)+'/jquery.min',
 			'jquery-ui': '//cdnjs.cloudflare.com/ajax/libs/jqueryui/'+uiver+'/jquery-ui.min',
 			'elfinder' : 'elfinder.min',
-			'encoding-japanese': '//cdn.rawgit.com/polygonplanet/encoding.js/1.0.26/encoding.min'
+			'encoding-japanese': '//cdn.jsdelivr.net/gh/polygonplanet/encoding.js@2.5.0/encoding.min'
 		},
 		waitSeconds : 10 // optional
 	});

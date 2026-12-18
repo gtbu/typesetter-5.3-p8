@@ -411,16 +411,48 @@ class Session{
 	 * Remove the admin session lock
 	 *
 	 */
-	public static function Unlock($session_id){
-		return \gp\tool\Files::Unlock('admin', sha1(sha1($session_id)));
+	/**
+	 * Remove all session locks belonging to this user
+	 *
+	 */
+	 public static function Unlock($session_id){
+		global $dataDir;
+
+		$user_hash = sha1(sha1($session_id));
+
+		// 1. Alten globalen Lock freigeben (falls vorhanden)
+		\gp\tool\Files::Unlock('admin', $user_hash);
+
+		// 2. Alle seitenbezogenen Locks dieses Users im _site-Ordner finden und löschen
+		$site_dir = $dataDir . '/data/_site';
+		if( is_dir($site_dir) ){
+			$files = scandir($site_dir);
+			foreach($files as $file){
+				// Typesetter legt Locks als lock_<key>.php ab
+				if( strpos($file, 'lock_page_') === 0 && substr($file, -4) === '.php' ){
+					$lock_key = substr($file, 5, -4); // schneidet 'lock_' und '.php' ab
+					\gp\tool\Files::Unlock($lock_key, $user_hash);
+				}
+			}
+		}
+
+		return true;
 	}
 
-
-
+	
 	public static function CleanSession($session_id){
-		//remove the session_id from session_ids.php
 		$sessions = self::GetSessionIds();
-		unset($sessions[$session_id]);
+		if( isset($sessions[$session_id]['file_name']) ){
+			$target_file = $sessions[$session_id]['file_name'];
+			// Alle Sessions dieses Users (mit derselben gpsess-Datei) entfernen
+			foreach($sessions as $id => $info){
+				if( isset($info['file_name']) && $info['file_name'] === $target_file ){
+					unset($sessions[$id]);
+				}
+			}
+		}else{
+			unset($sessions[$session_id]);
+		}
 		self::SaveSessionIds($sessions);
 	}
 
@@ -527,10 +559,17 @@ class Session{
 		$sessions[$session_id]['file_name']		= $user_file_name;
 		$sessions[$session_id]['uid']			= $uid;
 		//$sessions[$session_id]['time'] = time(); //for session locking
-		if( !self::SaveSessionIds($sessions) ){
-			return false;
-		}
-
+		
+		
+		$is_remember = isset($_POST['remember']);
+            $sessions[$session_id] = [
+	        'file_name' => $user_file_name,
+	        'uid'       => $uid,
+	        'time'      => time(),
+	        'remember'  => $is_remember,
+         ];
+		
+		
 		//make sure the user's file exists
 		$new_data					= self::SessionData($user_file,$checksum);
 		$new_data['username']		= $username;
@@ -608,6 +647,20 @@ class Session{
 		}
 
 		$sess_info = $sessions[$session_id];
+		if( !self::SaveSessionIds($sessions) ){
+        return false;
+        }
+		
+		// 4 hours (14400s) normal, 14 days (1209600s) with "Remember me"
+        $ttl = !empty($sess_info['remember']) ? 1209600 : 14400;
+
+        if( empty($sess_info['time']) || (time() - $sess_info['time']) > $ttl ){
+	    self::CleanSession($session_id);
+	    self::cookie(gp_session_cookie);
+	    msg($langmessage['Session Expired'] . ' (timeout)');
+	    return false;
+        }
+
 
 		//check ~ip, ~user agent ...
 		if( gp_browser_auth && !empty($sess_info['uid']) ){
@@ -671,6 +724,15 @@ class Session{
 				self::cookie(gp_session_cookie, $this->session_id);
 			}
 		}
+		
+		
+		// Serverseitige Session-Zeit alle 5 Minuten (300s) bei Aktivität verlängern
+        $all_sessions = self::GetSessionIds();
+        if( isset($all_sessions[$this->session_id]['time']) && (time() - $all_sessions[$this->session_id]['time']) > 300 ){
+	    $all_sessions[$this->session_id]['time'] = time();
+	    self::SaveSessionIds($all_sessions);
+        }
+
 
 		register_shutdown_function(array('\\gp\\tool\\Session', 'close'), $this->session_file, $checksum);
 
@@ -1227,10 +1289,8 @@ class Session{
 	}
 
 
-
 	public static function SessionCookie($uniq){
-		return 'gpEasy_'.substr(sha1($uniq),12,12);
-	}
-
+	    return 'gpEasy_' . substr(hash_hmac('sha256', 'gpsession', (string)$uniq), 0, 12);
+        }
 
 }
