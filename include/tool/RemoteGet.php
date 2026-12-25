@@ -213,7 +213,7 @@ namespace gp\tool {
             }
 
             $curlInfo = curl_getinfo($handle);
-            curl_close($handle);
+            unset($handle);
 
             // Process raw headers captured in $this->headers
             $processedHeaders = static::processHeaders($this->headers);

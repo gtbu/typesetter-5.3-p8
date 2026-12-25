@@ -83,11 +83,13 @@ class Session{
 
 		// check nonce
 		// expire the nonce after 10 minutes
-		$nonce = $_POST['login_nonce'];
-		if( !\gp\tool\Nonce::Verify('login_nonce', $nonce, true, 300) ){
-			msg($langmessage['OOPS'] . ' (Expired Nonce)');
-			return;
-		}
+		$rawNonce = $_POST['login_nonce'] ?? null;
+        $nonce = is_string($rawNonce) ? $rawNonce : '';
+
+        if ($nonce === '' || !\gp\tool\Nonce::Verify('login_nonce', $nonce, true, 500)) {
+            msg($langmessage['OOPS'] . ' (ExN)');
+            return;
+        }
 
 		if( !self::HasCookies() ){
 			msg($langmessage['COOKIES_REQUIRED']);
