@@ -86,7 +86,7 @@ class Session{
 		$rawNonce = $_POST['login_nonce'] ?? null;
         $nonce = is_string($rawNonce) ? $rawNonce : '';
 
-        if ($nonce === '' || !\gp\tool\Nonce::Verify('login_nonce', $nonce, true, 500)) {
+        if ($nonce === '' || !\gp\tool\Nonce::Verify('login_nonce', $nonce, true, 300)) {
             msg($langmessage['OOPS'] . ' (ExN)');
             return;
         }
