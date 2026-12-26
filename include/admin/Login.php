@@ -22,6 +22,13 @@ class Login extends \gp\Page{
 
 		$this->head .= "\n".'<meta name="robots" content="noindex,nofollow" />';
 		header( 'X-Frame-Options: SAMEORIGIN' );
+		if ( !headers_sent() ) {
+	        header( 'Cache-Control: no-store' );
+	        header( 'X-Frame-Options: DENY' );
+	        header( "Content-Security-Policy: frame-ancestors 'none'" );
+	        header( 'X-Content-Type-Options: nosniff' );
+            header( 'Referrer-Policy: no-referrer' );
+         }
 	}
 
 	public function RunScript(){}

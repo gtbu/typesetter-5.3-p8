@@ -1068,7 +1068,7 @@ class Edit extends \gp\Page{
 		$new_section_links = [];
 		foreach( $links as $link ){
 			$link += ['', '', false, 'plugins']; // $link[2] will be replaced in NewSectionLink() if missing
-			$type_id = substr(base_convert(md5(json_encode((array)$link[0])), 16, 32), 0, 6); // creates a unique id for every entry
+			$type_id = substr(base_convert(substr(md5(json_encode((array)$link[0])), 0, 15), 16, 32), 0, 6); // creates a unique id for every entry
 			$new_section_links[$type_id] = $link;
 		}
 

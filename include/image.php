@@ -50,7 +50,7 @@ class gp_resized{
 
 		//check file path
 		if( strpos($img,'./') !== false || strpos($img,'%2f') !== false || strpos($img,'%2F') !== false ){
-			return false;
+			return;
 		}
 
 		//make sure the index is set

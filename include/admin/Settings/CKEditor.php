@@ -613,7 +613,7 @@ public function CKSkins() {
 		$indexed = true;
 		$separator = ' ';
 		foreach($mixed as $key => $value){
-			if( !is_integer($key) && !ctype_digit($key) ){
+			if( !is_int($key) && !ctype_digit($key) ){
 				$indexed = false;
 			}elseif( (int)$key !== $i ){
 				$indexed = false;
