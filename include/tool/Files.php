@@ -1176,7 +1176,7 @@ namespace gp\tool{
 				if( $index && (!defined('gp_dir_index') || gp_dir_index) ){
 					$indexFile = $dir . '/index.html';
 					if( !file_exists($indexFile) ){
-						$chmod_file = defined('gp_chmod_file') ? gp_chmod_file : 0666;
+						$chmod_file = defined('gp_chmod_file') ? gp_chmod_file : 0664;
 						if( @file_put_contents($indexFile, '<html></html>') !== false ){
 							@chmod($indexFile, $chmod_file);
 						}

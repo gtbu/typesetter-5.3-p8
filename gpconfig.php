@@ -150,7 +150,7 @@ define('gp_backup_limit',30);
  * http://php.net/manual/en/function.chmod.php
  * Defaults to 0666
  */
-define('gp_chmod_file',0666);
+define('gp_chmod_file',0664);
 
 /**
  * gp_chmod_dir
