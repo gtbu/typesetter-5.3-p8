@@ -333,21 +333,6 @@ function gp_defined($var, $default){
 }
 
 
-/**
- * Fix GPCR if magic_quotes_gpc is on
- * magic_quotes_gpc is deprecated, but still on by default in many versions of php
- *
- */
-if( function_exists('get_magic_quotes_gpc') &&
-	version_compare(phpversion(), '5.4', '<=') &&
-	@get_magic_quotes_gpc()
-){
-	fix_magic_quotes($_GET);
-	fix_magic_quotes($_POST);
-	fix_magic_quotes($_COOKIE);
-	fix_magic_quotes($_REQUEST);
-}
-
 
 //If Register Globals
 if( \gp\tool::IniGet('register_globals') ){
@@ -359,21 +344,6 @@ if( \gp\tool::IniGet('register_globals') ){
 	}
 }
 
-
-function fix_magic_quotes(&$arr){
-	$new = [];
-	foreach( $arr as $key => $val ){
-		$key = stripslashes($key);
-
-		if( is_array( $val ) ){
-			fix_magic_quotes( $val );
-		}else{
-			$val = stripslashes( $val );
-		}
-		$new[$key] = $val;
-	}
-	$arr = $new;
-}
 
 
 /**

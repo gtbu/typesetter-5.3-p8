@@ -21,8 +21,8 @@ if( false ){
 	<?php
 }
 
-if( version_compare(phpversion(), '8.0.0', '<') ){
-	exit( 'Error: Typesetter CMS requires PHP 8.0+. This server is running PHP version ' . phpversion() );
+if( version_compare(phpversion(), '8.1.0', '<') ){
+	exit( 'Error: Typesetter CMS requires PHP 8.1+. This server is running PHP version ' . phpversion() );
 }
 
 /**
